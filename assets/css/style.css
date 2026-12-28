@@ -31,6 +31,11 @@ h1 {
   padding: 1.5rem;
 }
 
+/* Grid and flex rules below would otherwise override the hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
 /* Filters */
 .filters {
   display: flex;
@@ -49,6 +54,10 @@ h1 {
   margin: 0;
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+.filter-label select {
+  width: auto;
 }
 
 /* Order sections */
@@ -102,6 +111,10 @@ select {
   margin-top: 0.25rem;
 }
 
+.modifier-grid .subsection-label {
+  grid-column: 1 / -1;
+}
+
 .modifier-item {
   display: flex;
   flex-direction: column;
@@ -141,6 +154,27 @@ select {
   color: #8b0000;
 }
 
+/* Combos */
+.combo {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+  font-family: monospace;
+  text-align: left;
+  background: #fff8e1;
+  border: 1px solid #ffcc00;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.combo:hover {
+  background: #ffcc00;
+}
+
+.combo .modifier-desc {
+  color: #666;
+}
+
 /* Verbal order */
 .verbal-order {
   margin-top: 1.5rem;
@@ -166,6 +200,10 @@ select {
   color: #d00000;
   font-weight: bold;
   line-height: 1.5;
+}
+
+#fountainTip:empty {
+  display: none;
 }
 
 /* Receipt */

@@ -15,10 +15,17 @@ async function fetchMenu() {
   return res.json();
 }
 
-function filterItem(item, vegOnly, caOnly) {
-  if (vegOnly && !item.vegetarian) return false;
-  if (caOnly && !item.californiaOnly) return false;
-  return true;
+function isAvailable(item, stateCode) {
+  return !item.states || item.states.includes(stateCode);
+}
+
+function allowsModifier(burger, mod) {
+  if (mod.needsCheese && burger.noCheese) return false;
+  return !burger.modifiers || burger.modifiers.includes(mod.name);
+}
+
+function conflictsWith(a, b) {
+  return (a.conflicts || []).includes(b.name) || (b.conflicts || []).includes(a.name);
 }
 
 function getSelectedItem(select) {
@@ -33,9 +40,7 @@ function populateSelect(id, items) {
   items.forEach(item => {
     const opt = document.createElement("option");
     opt.value = item.name;
-    opt.textContent = item.secret
-      ? `${item.name} \uD83E\uDD2B ($${item.price.toFixed(2)})`
-      : `${item.name} ($${item.price.toFixed(2)})`;
+    opt.textContent = item.secret ? `${item.name} \uD83E\uDD2B` : item.name;
     opt.dataset.itemJson = JSON.stringify(item);
     el.appendChild(opt);
   });
@@ -60,13 +65,37 @@ function populateFriesDoneness(doneness) {
 }
 
 function showDescription(divId, item) {
-  document.getElementById(divId).textContent = item ? (item.description || "") : "";
+  let text = item ? (item.description || "") : "";
+  if (item && item.unofficial) text += " Staff may not know this name, so the script describes it instead.";
+  document.getElementById(divId).textContent = text;
+}
+
+// Checking an option unchecks anything it contradicts. Returns the checked items.
+function resolveChecks(grid, changed) {
+  const boxes = [...grid.querySelectorAll("input[type=checkbox]")];
+  const item = cb => JSON.parse(cb.dataset.itemJson);
+  if (changed.checked) {
+    boxes.forEach(cb => {
+      if (cb !== changed && conflictsWith(item(cb), item(changed))) cb.checked = false;
+    });
+  }
+  return boxes.filter(cb => cb.checked).map(item);
 }
 
 function renderCheckboxGrid(containerId, items, onChangeFn) {
   const grid = document.getElementById(containerId);
   grid.innerHTML = "";
+  let group = null;
   items.forEach(item => {
+    if (item.group && item.group !== group) {
+      group = item.group;
+      const heading = document.createElement("span");
+      heading.className = "subsection-label";
+      heading.textContent = group;
+      heading.dataset.group = group;
+      grid.appendChild(heading);
+    }
+
     const label = document.createElement("label");
     label.className = item.secret ? "modifier-item modifier-secret" : "modifier-item";
 
@@ -96,22 +125,22 @@ function onBurgerChange(e) {
   showDescription("burgerDescription", item);
 
   const grid = document.getElementById("burgerModifiers");
-  grid.hidden = !item;
-  if (item) {
-    grid.querySelectorAll("input[type=checkbox]").forEach(cb => { cb.checked = false; });
-  }
+  const allowed = item ? currentMenu.burgerModifiers.filter(m => allowsModifier(item, m)).map(m => m.name) : [];
+  grid.hidden = allowed.length === 0;
+  grid.querySelectorAll("input[type=checkbox]").forEach(cb => {
+    cb.checked = false;
+    cb.closest("label").hidden = !allowed.includes(cb.value);
+  });
+  grid.querySelectorAll("[data-group]").forEach(heading => {
+    heading.hidden = !currentMenu.burgerModifiers.some(m => m.group === heading.dataset.group && allowed.includes(m.name));
+  });
   updateOrder();
 }
 
 function onBurgerModifierChange(e) {
   const cb = e.target;
   if (!cb.matches("input[type=checkbox]")) return;
-  const mod = JSON.parse(cb.dataset.itemJson);
-  if (cb.checked) {
-    state.burgerModifiers.push(mod);
-  } else {
-    state.burgerModifiers = state.burgerModifiers.filter(m => m.name !== mod.name);
-  }
+  state.burgerModifiers = resolveChecks(e.currentTarget, cb);
   updateOrder();
 }
 
@@ -147,12 +176,7 @@ function onFriesDonenessChange(e) {
 function onFriesAddOnChange(e) {
   const cb = e.target;
   if (!cb.matches("input[type=checkbox]")) return;
-  const addOn = JSON.parse(cb.dataset.itemJson);
-  if (cb.checked) {
-    state.friesAddOns.push(addOn);
-  } else {
-    state.friesAddOns = state.friesAddOns.filter(a => a.name !== addOn.name);
-  }
+  state.friesAddOns = resolveChecks(e.currentTarget, cb);
   updateOrder();
 }
 
@@ -170,38 +194,105 @@ function onShakeChange(e) {
 
 function onFilterChange() {
   const vegOnly = document.getElementById("vegetarianOnly").checked;
-  const caOnly = document.getElementById("californiaOnly").checked;
+  const stateCode = document.getElementById("location").value;
 
-  const prevBurger = state.burger ? state.burger.name : "";
-  const prevDrink = state.drink ? state.drink.name : "";
-  const prevShake = state.shake ? state.shake.name : "";
-
-  populateSelect("burger", currentMenu.burgers.filter(i => filterItem(i, vegOnly, caOnly)));
-  populateSelect("drink", currentMenu.drinks.filter(i => filterItem(i, vegOnly, caOnly)));
-  populateSelect("shake", currentMenu.shakes.filter(i => filterItem(i, vegOnly, caOnly)));
+  // Every drink and shake is meat-free, so the vegetarian filter only affects burgers
+  populateSelect("burger", currentMenu.burgers.filter(i => !vegOnly || i.vegetarian));
+  populateSelect("drink", currentMenu.drinks.filter(i => isAvailable(i, stateCode)));
 
   // Update state if previous selection is no longer available
   const burgerEl = document.getElementById("burger");
-  state.burger = burgerEl.value ? state.burger : null;
   if (!burgerEl.value) {
+    state.burger = null;
     showDescription("burgerDescription", null);
     document.getElementById("burgerModifiers").hidden = true;
     state.burgerModifiers = [];
   }
 
   const drinkEl = document.getElementById("drink");
-  state.drink = drinkEl.value ? state.drink : null;
-  if (!drinkEl.value) showDescription("drinkDescription", null);
+  if (!drinkEl.value) {
+    state.drink = null;
+    showDescription("drinkDescription", null);
+  }
 
-  const shakeEl = document.getElementById("shake");
-  state.shake = shakeEl.value ? state.shake : null;
-  if (!shakeEl.value) showDescription("shakeDescription", null);
+  document.querySelectorAll("#combos button").forEach((btn, i) => {
+    const burger = currentMenu.burgers.find(b => b.name === currentMenu.combos[i].burger);
+    btn.hidden = vegOnly && !burger.vegetarian;
+  });
 
   updateOrder();
 }
 
+function onLocationChange() {
+  const code = document.getElementById("location").value;
+  document.getElementById("locationNote").textContent = locationNote(code);
+  onFilterChange();
+}
+
+function locationNote(code) {
+  if (!code) return "Pick your state to see anything that's only sold there.";
+  if (code === "CA") return "Home turf. Everything below is fair game.";
+  const extras = currentMenu.drinks.filter(d => d.states && d.states.includes(code)).map(d => d.name);
+  return extras.length
+    ? `Same menu as California, plus ${joinAnd(extras)}, which California doesn't have.`
+    : "Same menu as California, so order exactly like you would there.";
+}
+
+function applyCombo(combo) {
+  const setSelect = (id, name) => {
+    const el = document.getElementById(id);
+    el.value = name || "";
+    el.dispatchEvent(new Event("change"));
+  };
+  const check = (gridId, names = []) => {
+    document.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach(cb => {
+      if (names.includes(cb.value)) cb.click();
+    });
+  };
+
+  setSelect("burger", combo.burger);
+  check("burgerModifiers", combo.burgerModifiers);
+  setSelect("fries", combo.fries);
+  if (combo.friesDoneness) setSelect("friesDoneness", combo.friesDoneness);
+  check("friesAddOns", combo.friesAddOns);
+  setSelect("drink", combo.drink);
+  setSelect("shake", combo.shake);
+  document.getElementById("verbalOrder").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function renderCombos(combos) {
+  const container = document.getElementById("combos");
+  combos.forEach(combo => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "combo";
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "modifier-name";
+    nameSpan.textContent = combo.name;
+
+    const descSpan = document.createElement("span");
+    descSpan.className = "modifier-desc";
+    descSpan.textContent = combo.description;
+
+    btn.append(nameSpan, descSpan);
+    btn.addEventListener("click", () => applyCombo(combo));
+    container.appendChild(btn);
+  });
+}
+
 function article(name) {
   return /^[aeiou]/i.test(name) ? "an" : "a";
+}
+
+function spokenName(item) {
+  return item.say || `${article(item.name)} ${item.name}`;
+}
+
+function fountainTip(drink) {
+  if (!drink || !drink.fountain) return "";
+  return `Most stores hand you a cup to fill at the fountain: ${drink.fill || drink.name}. ` +
+    `If they pour it for you, like at the drive-thru, ask for "${spokenName(drink)}".`;
 }
 
 function joinAnd(arr) {
@@ -216,52 +307,52 @@ function generateVerbalOrder() {
 
   if (state.burger) {
     const styles = state.burgerModifiers.filter(m => m.category === "style").map(m => m.name);
-    const adds   = state.burgerModifiers.filter(m => m.category === "add").map(m => m.name);
-    const removes = state.burgerModifiers.filter(m => m.category === "remove")
-                      .map(m => m.name.replace(/^No /, "").toLowerCase());
+    const adds   = state.burgerModifiers.filter(m => m.category === "add").map(m => m.name.toLowerCase());
+    const removes = state.burgerModifiers.filter(m => m.category === "remove").map(m => m.name.toLowerCase());
 
-    let burgerStr = `${article(state.burger.name)} ${state.burger.name}`;
+    let burgerStr = spokenName(state.burger);
     if (styles.length) burgerStr += `, ${styles.join(", ")}`;
     if (adds.length)   burgerStr += `, with ${joinAnd(adds)}`;
-    if (removes.length) burgerStr += `, hold the ${joinAnd(removes)}`;
+    if (removes.length) burgerStr += `, ${removes.join(", ")}`;
     parts.push(burgerStr);
   }
 
   if (state.fries) {
-    const doneness = state.friesDoneness && state.friesDoneness.name !== "Regular"
-      ? state.friesDoneness.name : "";
-    const addOns = state.friesAddOns.map(a => a.name);
-    const qualifiers = [doneness, ...addOns].filter(Boolean);
-    parts.push(qualifiers.length ? `fries, ${qualifiers.join(", ")}` : "fries");
+    const style = state.friesAddOns.find(a => a.category === "style");
+    const adds = state.friesAddOns.filter(a => a.category === "add").map(a => a.name.toLowerCase());
+
+    let friesStr = "fries";
+    if (style) friesStr = style.name === "Cheese" ? "cheese fries" : `${style.name} fries`;
+    if (state.friesDoneness.name !== "Regular") friesStr += ` ${state.friesDoneness.name.toLowerCase()}`;
+    if (adds.length) friesStr += ` with ${joinAnd(adds)}`;
+    parts.push(friesStr);
   }
 
   if (state.drink) {
-    parts.push(`${article(state.drink.name)} ${state.drink.name}`);
+    parts.push(state.drink.fountain ? "a drink" : spokenName(state.drink));
   }
 
   if (state.shake) {
-    const shakeName = `${state.shake.name} shake`;
-    parts.push(`${article(shakeName)} ${shakeName}`);
+    parts.push(spokenName(state.shake));
   }
 
   if (parts.length === 0) return null;
   if (parts.length === 1) return `Can I get ${parts[0]}?`;
-  if (parts.length === 2) return `Can I get ${parts[0]} and ${parts[1]}?`;
+  if (parts.length === 2) {
+    const comma = parts[0].includes(",") ? "," : "";
+    return `Can I get ${parts[0]}${comma} and ${parts[1]}?`;
+  }
   const last = parts.pop();
   return `Can I get ${parts.join(", ")}, and ${last}?`;
 }
 
 function updateOrder() {
   const lines = [];
-  let total = 0;
 
   if (state.burger) {
     lines.push(`Burger: ${state.burger.name}`);
-    total += state.burger.price;
     state.burgerModifiers.forEach(mod => {
-      const priceStr = mod.price > 0 ? ` (+$${mod.price.toFixed(2)})` : "";
-      lines.push(`  + ${mod.name}${priceStr}`);
-      total += mod.price;
+      lines.push(`  + ${mod.name}`);
     });
     lines.push("");
   }
@@ -270,24 +361,20 @@ function updateOrder() {
     const donenessStr = state.friesDoneness && state.friesDoneness.name !== "Regular"
       ? `, ${state.friesDoneness.name}`
       : "";
-    lines.push(`Fries: ${state.fries.name}${donenessStr}`);
-    total += state.fries.price;
+    lines.push(`${state.fries.name}${donenessStr}`);
     state.friesAddOns.forEach(addOn => {
-      lines.push(`  + ${addOn.name} (+$${addOn.price.toFixed(2)})`);
-      total += addOn.price;
+      lines.push(`  + ${addOn.name}`);
     });
     lines.push("");
   }
 
   if (state.drink) {
     lines.push(`Drink: ${state.drink.name}`);
-    total += state.drink.price;
     lines.push("");
   }
 
   if (state.shake) {
     lines.push(`Shake: ${state.shake.name}`);
-    total += state.shake.price;
     lines.push("");
   }
 
@@ -298,7 +385,7 @@ function updateOrder() {
     out.textContent =
       `*** IN-N-OUT ORDER ***\n\n` +
       lines.join("\n") +
-      `Total: $${total.toFixed(2)}\n\n` +
+      `\n` +
       `"That's ready in a few!"`;
   }
 
@@ -306,6 +393,7 @@ function updateOrder() {
   const verbalBox = document.getElementById("verbalOrder");
   if (verbal) {
     document.getElementById("verbalText").textContent = verbal;
+    document.getElementById("fountainTip").textContent = fountainTip(state.drink);
     verbalBox.hidden = false;
   } else {
     verbalBox.hidden = true;
@@ -324,15 +412,15 @@ function attachEvents() {
   document.getElementById("drink").addEventListener("change", onDrinkChange);
   document.getElementById("shake").addEventListener("change", onShakeChange);
   document.getElementById("vegetarianOnly").addEventListener("change", onFilterChange);
-  document.getElementById("californiaOnly").addEventListener("change", onFilterChange);
+  document.getElementById("location").addEventListener("change", onLocationChange);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   currentMenu = await fetchMenu();
 
-  populateSelect("burger", currentMenu.burgers);
+  currentMenu.states.forEach(s => document.getElementById("location").add(new Option(s.name, s.code)));
+  renderCombos(currentMenu.combos);
   populateSelect("fries", currentMenu.fries);
-  populateSelect("drink", currentMenu.drinks);
   populateSelect("shake", currentMenu.shakes);
   populateFriesDoneness(currentMenu.friesDoneness);
 
@@ -340,5 +428,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCheckboxGrid("friesAddOns", currentMenu.friesAddOns, onFriesAddOnChange);
 
   attachEvents();
-  updateOrder();
+  onLocationChange();
 });

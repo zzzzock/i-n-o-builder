@@ -1,351 +1,521 @@
 {
+  "states": [
+    {
+      "code": "CA",
+      "name": "California"
+    },
+    {
+      "code": "AZ",
+      "name": "Arizona"
+    },
+    {
+      "code": "CO",
+      "name": "Colorado"
+    },
+    {
+      "code": "ID",
+      "name": "Idaho"
+    },
+    {
+      "code": "NV",
+      "name": "Nevada"
+    },
+    {
+      "code": "OR",
+      "name": "Oregon"
+    },
+    {
+      "code": "TN",
+      "name": "Tennessee"
+    },
+    {
+      "code": "TX",
+      "name": "Texas"
+    },
+    {
+      "code": "UT",
+      "name": "Utah"
+    },
+    {
+      "code": "WA",
+      "name": "Washington"
+    }
+  ],
+  "combos": [
+    {
+      "name": "The Californian",
+      "description": "Double-Double Animal Style, well-done fries, Neapolitan shake. Start here.",
+      "burger": "Double-Double",
+      "burgerModifiers": ["Animal Style"],
+      "fries": "Fries",
+      "friesDoneness": "Well-Done",
+      "shake": "Neapolitan"
+    },
+    {
+      "name": "Easy First Timer",
+      "description": "Cheeseburger with grilled onions, regular fries, pink lemonade.",
+      "burger": "Cheeseburger",
+      "burgerModifiers": ["Grilled Onions"],
+      "fries": "Fries",
+      "drink": "Pink Lemonade"
+    },
+    {
+      "name": "Full Animal",
+      "description": "Animal Style burger and fries, plus chopped chilies for heat. Bring napkins.",
+      "burger": "Double-Double",
+      "burgerModifiers": ["Animal Style", "Chopped Chilies"],
+      "fries": "Fries",
+      "friesAddOns": ["Animal Style"],
+      "drink": "Coke"
+    },
+    {
+      "name": "Low-Carb",
+      "description": "Double-Double in lettuce instead of a bun, with an unsweetened iced tea.",
+      "burger": "Double-Double",
+      "burgerModifiers": ["Protein Style", "Grilled Onions"],
+      "drink": "Iced Tea (Unsweetened)"
+    },
+    {
+      "name": "No Meat",
+      "description": "Grilled Cheese Animal Style, well-done fries, Lemon-Up.",
+      "burger": "Grilled Cheese",
+      "burgerModifiers": ["Animal Style"],
+      "fries": "Fries",
+      "friesDoneness": "Well-Done",
+      "drink": "Lemon-Up"
+    },
+    {
+      "name": "DIY Roadkill Fries",
+      "description": "Staff won't make Roadkill Fries. Order these two, then break the Flying Dutchman over the fries yourself.",
+      "burger": "Flying Dutchman",
+      "fries": "Fries",
+      "friesAddOns": ["Animal Style"]
+    }
+  ],
   "burgers": [
     {
       "name": "Hamburger",
-      "price": 2.40,
-      "description": "Single beef patty with lettuce, tomato, onion, spread, and your choice of extras."
+      "description": "One beef patty with lettuce, tomato, spread, and onion if you want it.",
+      "noCheese": true
     },
     {
       "name": "Cheeseburger",
-      "price": 2.85,
-      "description": "Single beef patty with a slice of American cheese and all the standard toppings."
+      "description": "The hamburger plus a slice of American cheese."
     },
     {
       "name": "Double-Double",
-      "price": 4.15,
-      "description": "Two beef patties and two slices of American cheese — the In-N-Out signature item."
+      "description": "Two patties, two slices of cheese. The signature burger."
+    },
+    {
+      "name": "Double Meat",
+      "description": "Two patties, no cheese.",
+      "secret": true,
+      "noCheese": true
     },
     {
       "name": "3x3",
-      "price": 5.60,
-      "description": "Three beef patties with three slices of cheese. Not on the menu board — just ask.",
+      "description": "Three patties, three slices of cheese. Say \"three by three\".",
+      "say": "a three-by-three",
       "secret": true
     },
     {
       "name": "4x4",
-      "price": 7.05,
-      "description": "Four beef patties with four slices of cheese. Still totally doable.",
+      "description": "Four patties, four slices of cheese. Say \"four by four\". Don't count on getting anything bigger.",
+      "say": "a four-by-four",
       "secret": true
     },
     {
       "name": "Grilled Cheese",
-      "price": 2.35,
-      "description": "Two slices of melted American cheese on a toasted bun — no meat. Great vegetarian option.",
-      "vegetarian": true
+      "description": "Two slices of melted cheese on a bun with lettuce, tomato and spread. No patty.",
+      "vegetarian": true,
+      "secret": true,
+      "modifiers": ["Animal Style", "Protein Style", "Grilled Onions", "Whole Grilled Onions", "Chopped Chilies", "Pickles", "Extra Cheese", "Extra Spread", "Spread on the Side", "Extra Toast", "No Spread", "No Pickles", "No Onions", "No Lettuce", "No Tomato", "Whole Raw Onion", "Chopped Raw Onion", "Extra Lettuce", "Extra Tomato", "Whole Chilies on the Side", "Mustard Instead of Spread", "Cut in Half"]
     },
     {
       "name": "Flying Dutchman",
-      "price": 2.10,
-      "description": "Two beef patties with two slices of melted cheese — no bun, no toppings. Pure protein.",
-      "secret": true
+      "description": "Two patties and two slices of melted cheese. No bun, no toppings.",
+      "secret": true,
+      "modifiers": ["Animal Style", "Mustard Grilled", "Grilled Onions", "Whole Grilled Onions", "Chopped Chilies", "Spread on the Side", "Whole Chilies on the Side", "No Salt"]
+    },
+    {
+      "name": "Onion-Wrapped Flying Dutchman",
+      "description": "A Flying Dutchman held between two whole grilled onion slices.",
+      "say": "a Flying Dutchman wrapped in whole grilled onions",
+      "secret": true,
+      "unofficial": true,
+      "modifiers": ["Mustard Grilled", "Chopped Chilies", "Spread on the Side", "Whole Chilies on the Side", "No Salt"]
     },
     {
       "name": "Wish Burger",
-      "price": 1.95,
-      "description": "All the veggie toppings on a bun — no meat, no cheese. Lighter than it sounds.",
+      "description": "Just the veggies and spread on a bun. Choose No Spread to make it vegan.",
+      "say": "a veggie burger, no patty and no cheese",
       "vegetarian": true,
-      "secret": true
+      "secret": true,
+      "unofficial": true,
+      "modifiers": ["Protein Style", "Grilled Onions", "Whole Grilled Onions", "Chopped Chilies", "Pickles", "Extra Spread", "Spread on the Side", "Extra Toast", "No Spread", "No Onions", "No Lettuce", "No Tomato", "Whole Raw Onion", "Chopped Raw Onion", "Extra Lettuce", "Extra Tomato", "Whole Chilies on the Side", "Mustard Instead of Spread", "Cut in Half"]
     },
     {
       "name": "Pup Patty",
-      "price": 1.00,
-      "description": "A plain, unseasoned beef patty for your dog. Served separately.",
-      "secret": true
+      "description": "A plain beef patty with no salt, for your dog.",
+      "say": "a plain patty with no salt for my dog",
+      "secret": true,
+      "unofficial": true,
+      "modifiers": []
     }
   ],
-
   "burgerModifiers": [
     {
       "name": "Animal Style",
+      "group": "Style",
       "category": "style",
-      "price": 0,
-      "description": "Mustard-fried patty + grilled onions + extra spread + extra pickles.",
-      "secret": true
+      "description": "Mustard-grilled patty, pickles, grilled onions and extra spread.",
+      "secret": true,
+      "conflicts": ["Mustard Grilled", "Grilled Onions", "Pickles", "Extra Spread", "No Spread", "No Onions"]
     },
     {
       "name": "Protein Style",
+      "group": "Style",
       "category": "style",
-      "price": 0,
-      "description": "Lettuce wrap replaces the bun. Low carb and surprisingly good.",
-      "secret": true
+      "description": "Wrapped in lettuce instead of a bun.",
+      "secret": true,
+      "conflicts": ["Extra Toast", "No Lettuce"]
     },
     {
       "name": "Mustard Grilled",
+      "group": "Style",
       "category": "style",
-      "price": 0,
-      "description": "Mustard seared directly onto the patty while it cooks — adds a tangy char.",
+      "description": "Mustard cooked into the patty on the grill.",
       "secret": true
     },
     {
-      "name": "Double Meat",
-      "category": "style",
-      "price": 1.30,
-      "description": "An extra beef patty without extra cheese.",
-      "secret": true
+      "name": "Whole Raw Onion",
+      "group": "Onions (mix any)",
+      "category": "add",
+      "description": "A thick raw slice, cold and crunchy.",
+      "conflicts": ["No Onions"]
+    },
+    {
+      "name": "Chopped Raw Onion",
+      "group": "Onions (mix any)",
+      "category": "add",
+      "description": "Raw onion, diced so it spreads through every bite.",
+      "secret": true,
+      "conflicts": ["No Onions"]
     },
     {
       "name": "Grilled Onions",
+      "group": "Onions (mix any)",
       "category": "add",
-      "price": 0,
-      "description": "Slow-caramelized onions instead of raw. Much sweeter and softer.",
-      "secret": true
+      "description": "Chopped and cooked soft, instead of raw.",
+      "secret": true,
+      "conflicts": ["No Onions"]
     },
     {
-      "name": "Extra Cheese",
+      "name": "Whole Grilled Onions",
+      "group": "Onions (mix any)",
       "category": "add",
-      "price": 0.30,
-      "description": "An extra slice of American cheese."
-    },
-    {
-      "name": "Chilies",
-      "category": "add",
-      "price": 0,
-      "description": "Diced mild yellow or green chiles added to your burger.",
-      "secret": true
-    },
-    {
-      "name": "Extra Spread",
-      "category": "add",
-      "price": 0,
-      "description": "Extra of In-N-Out's Thousand Island-style secret sauce."
-    },
-    {
-      "name": "Spread on the Side",
-      "category": "add",
-      "price": 0,
-      "description": "Spread served in a cup, not on the bun — good for dipping.",
-      "secret": true
-    },
-    {
-      "name": "Extra Pickles",
-      "category": "add",
-      "price": 0,
-      "description": "Extra dill pickle slices."
-    },
-    {
-      "name": "No Spread",
-      "category": "remove",
-      "price": 0,
-      "description": "No spread on bun or patty."
-    },
-    {
-      "name": "No Pickles",
-      "category": "remove",
-      "price": 0,
-      "description": "Hold the pickles."
+      "description": "A whole slice, grilled on both sides.",
+      "secret": true,
+      "conflicts": ["No Onions"]
     },
     {
       "name": "No Onions",
+      "group": "Onions (mix any)",
       "category": "remove",
-      "price": 0,
       "description": "No onions of any kind."
     },
     {
-      "name": "No Lettuce",
+      "name": "Pickles",
+      "group": "Toppings",
+      "category": "add",
+      "description": "Not standard on a burger unless it's Animal Style.",
+      "secret": true,
+      "conflicts": ["No Pickles"]
+    },
+    {
+      "name": "Chopped Chilies",
+      "group": "Toppings",
+      "category": "add",
+      "description": "Pickled yellow chilies, chopped onto the burger. They have real heat.",
+      "secret": true
+    },
+    {
+      "name": "Whole Chilies on the Side",
+      "group": "Toppings",
+      "category": "add",
+      "description": "Whole pickled yellow chilies to bite between mouthfuls.",
+      "secret": true
+    },
+    {
+      "name": "Extra Lettuce",
+      "group": "Toppings",
+      "category": "add",
+      "description": "More lettuce.",
+      "conflicts": ["No Lettuce"]
+    },
+    {
+      "name": "Extra Tomato",
+      "group": "Toppings",
+      "category": "add",
+      "description": "Another slice or two.",
+      "conflicts": ["No Tomato"]
+    },
+    {
+      "name": "No Pickles",
+      "group": "Toppings",
       "category": "remove",
-      "price": 0,
-      "description": "Hold the lettuce."
+      "description": "Only matters if you ordered Animal Style."
+    },
+    {
+      "name": "No Lettuce",
+      "group": "Toppings",
+      "category": "remove",
+      "description": "Leaves off the lettuce."
     },
     {
       "name": "No Tomato",
+      "group": "Toppings",
       "category": "remove",
-      "price": 0,
-      "description": "Hold the tomato."
+      "description": "Leaves off the tomato."
+    },
+    {
+      "name": "Extra Spread",
+      "group": "Sauce",
+      "category": "add",
+      "description": "More of the Thousand Island-style sauce.",
+      "conflicts": ["Spread on the Side", "No Spread"]
+    },
+    {
+      "name": "Spread on the Side",
+      "group": "Sauce",
+      "category": "add",
+      "description": "Sauce served separately, good for dipping fries.",
+      "secret": true,
+      "conflicts": ["No Spread"]
+    },
+    {
+      "name": "Mustard Instead of Spread",
+      "group": "Sauce",
+      "category": "add",
+      "description": "Plain mustard in place of the sauce.",
+      "conflicts": ["Animal Style", "Extra Spread", "Spread on the Side", "No Spread"]
+    },
+    {
+      "name": "No Spread",
+      "group": "Sauce",
+      "category": "remove",
+      "description": "No sauce at all."
+    },
+    {
+      "name": "Extra Cheese",
+      "group": "Cheese, bun and patty",
+      "category": "add",
+      "description": "Another slice of American cheese.",
+      "needsCheese": true
+    },
+    {
+      "name": "Cold Cheese",
+      "group": "Cheese, bun and patty",
+      "category": "add",
+      "description": "Cheese added unmelted. Handy for takeout, since it won't stick to the wrapper.",
+      "secret": true,
+      "needsCheese": true
+    },
+    {
+      "name": "Extra Toast",
+      "group": "Cheese, bun and patty",
+      "category": "add",
+      "description": "Bun toasted longer for more crunch.",
+      "secret": true
+    },
+    {
+      "name": "Cut in Half",
+      "group": "Cheese, bun and patty",
+      "category": "style",
+      "description": "Easier to share, or for kids.",
+      "secret": true
+    },
+    {
+      "name": "No Salt",
+      "group": "Cheese, bun and patty",
+      "category": "remove",
+      "description": "Patty cooked without salt."
     }
   ],
-
   "fries": [
     {
-      "name": "Regular Fries",
-      "price": 2.10,
-      "description": "Freshly cut Kennebec potatoes fried to order. You can customize how done you want them."
+      "name": "Fries",
+      "description": "Cut from whole potatoes in the store. Soft by default, so many regulars ask for well-done."
     }
   ],
-
   "friesDoneness": [
     {
-      "name": "Very Light",
-      "description": "Barely cooked — pale, soft, almost like a potato stick.",
-      "secret": true
-    },
-    {
       "name": "Light",
-      "description": "Lighter color and softer texture than standard.",
-      "secret": true
-    },
-    {
-      "name": "Slightly Light",
-      "description": "Just a hair under the standard cook.",
+      "description": "Cooked less. Softer and paler.",
       "secret": true
     },
     {
       "name": "Regular",
-      "description": "Standard In-N-Out fry — the default. Golden and a bit soft."
+      "description": "The default."
     },
     {
       "name": "Light-Well",
-      "description": "Slightly crisper than regular, not quite well-done.",
+      "description": "A bit crispier than regular.",
       "secret": true
     },
     {
       "name": "Well-Done",
-      "description": "Extra crispy and golden all the way through. Highly recommended.",
+      "description": "Darker and properly crispy. The safest upgrade on the menu.",
       "secret": true
     },
     {
       "name": "Extra Well-Done",
-      "description": "Maximally crispy — almost crunchy. Gets close to a chip.",
+      "description": "Very dark and crunchy, close to burnt.",
       "secret": true
     }
   ],
-
   "friesAddOns": [
     {
       "name": "Animal Style",
-      "price": 1.85,
-      "description": "Topped with melted cheese, grilled onions, and special spread.",
-      "secret": true
+      "category": "style",
+      "description": "Melted cheese, grilled onions and spread.",
+      "secret": true,
+      "conflicts": ["Cheese"]
     },
     {
       "name": "Cheese",
-      "price": 0.85,
-      "description": "Melted American cheese poured over your fries.",
+      "category": "style",
+      "description": "Just melted cheese.",
       "secret": true
     },
     {
-      "name": "Roadkill",
-      "price": 3.90,
-      "description": "Animal Style fries with a Flying Dutchman burger crumbled right on top.",
+      "name": "Chopped Chilies",
+      "category": "add",
+      "description": "Pickled yellow chilies, chopped over the fries.",
       "secret": true
     }
   ],
-
   "drinks": [
     {
       "name": "Coke",
-      "price": 1.85,
-      "description": "Fountain Coca-Cola. Free refills."
+      "description": "Soda.",
+      "fountain": true
     },
     {
       "name": "Diet Coke",
-      "price": 1.85,
-      "description": "Fountain Diet Coke. Free refills."
-    },
-    {
-      "name": "7UP",
-      "price": 1.85,
-      "description": "Fountain 7UP. Crisp and citrusy."
-    },
-    {
-      "name": "Dr Pepper",
-      "price": 1.85,
-      "description": "Fountain Dr Pepper."
-    },
-    {
-      "name": "Barq's Root Beer",
-      "price": 1.85,
-      "description": "Fountain Barq's Root Beer. The one with bite."
+      "description": "Soda.",
+      "fountain": true
     },
     {
       "name": "Cherry Coke",
-      "price": 1.85,
-      "description": "Fountain Cherry Coca-Cola."
+      "description": "Soda. Added in 2023.",
+      "fountain": true
     },
     {
-      "name": "Lemonade",
-      "price": 2.25,
-      "description": "Fresh-squeezed lemonade. Worth it."
+      "name": "7UP",
+      "description": "Soda.",
+      "fountain": true
+    },
+    {
+      "name": "Dr Pepper",
+      "description": "Soda.",
+      "fountain": true
+    },
+    {
+      "name": "Barq's Root Beer",
+      "description": "Soda.",
+      "say": "a root beer",
+      "fountain": true
     },
     {
       "name": "Pink Lemonade",
-      "price": 2.25,
-      "description": "Fresh lemonade with strawberry. A newer addition.",
-      "californiaOnly": true
+      "description": "The house lemonade.",
+      "fountain": true
+    },
+    {
+      "name": "Lite Pink Lemonade",
+      "description": "Lower-calorie pink lemonade, sweetened with stevia and monk fruit.",
+      "fountain": true
+    },
+    {
+      "name": "Iced Tea (Unsweetened)",
+      "description": "Plain iced tea.",
+      "say": "an unsweetened iced tea",
+      "fountain": true
     },
     {
       "name": "Iced Tea (Sweet)",
-      "price": 1.85,
-      "description": "Southern-style sweet iced tea."
-    },
-    {
-      "name": "Iced Tea (Unsweet)",
-      "price": 1.85,
-      "description": "Plain unsweetened iced tea."
+      "description": "Only sold in Texas and Tennessee.",
+      "say": "a sweet tea",
+      "states": ["TX", "TN"],
+      "fountain": true
     },
     {
       "name": "Arnold Palmer",
-      "price": 1.85,
-      "description": "Half iced tea, half lemonade — a classic combo.",
-      "secret": true
+      "description": "Half iced tea, half pink lemonade.",
+      "say": "a drink that's half iced tea, half pink lemonade",
+      "secret": true,
+      "fountain": true,
+      "fill": "half iced tea, half pink lemonade"
     },
     {
       "name": "Lemon-Up",
-      "price": 1.85,
-      "description": "7UP with lemon — a secret off-menu mix.",
-      "secret": true
+      "description": "Half pink lemonade, half 7UP.",
+      "say": "a drink that's half pink lemonade, half 7UP",
+      "secret": true,
+      "fountain": true,
+      "fill": "half pink lemonade, half 7UP"
     },
     {
       "name": "Root Beer Float",
-      "price": 2.10,
-      "description": "Barq's Root Beer with a scoop of vanilla ice cream.",
-      "secret": true,
-      "californiaOnly": true
+      "description": "Half vanilla shake, topped up with root beer.",
+      "say": "a root beer float",
+      "secret": true
     },
     {
       "name": "Coffee",
-      "price": 1.45,
-      "description": "Hot drip coffee."
+      "description": "Hot coffee.",
+      "say": "a coffee"
     },
     {
       "name": "Milk",
-      "price": 1.10,
-      "description": "Cold whole milk."
-    },
-    {
-      "name": "Chocolate Milk",
-      "price": 1.25,
-      "description": "Cold chocolate milk."
+      "description": "Cold milk.",
+      "say": "a milk"
     },
     {
       "name": "Hot Cocoa",
-      "price": 1.65,
-      "description": "Rich hot chocolate."
+      "description": "Hot chocolate.",
+      "say": "a hot cocoa"
     }
   ],
-
   "shakes": [
     {
       "name": "Vanilla",
-      "price": 2.85,
-      "description": "Classic vanilla milkshake made with real ice cream."
+      "description": "Classic vanilla.",
+      "say": "a vanilla shake"
     },
     {
       "name": "Chocolate",
-      "price": 2.85,
-      "description": "Rich chocolate milkshake."
+      "description": "Classic chocolate.",
+      "say": "a chocolate shake"
     },
     {
       "name": "Strawberry",
-      "price": 2.85,
-      "description": "Fresh strawberry milkshake."
+      "description": "Classic strawberry.",
+      "say": "a strawberry shake"
     },
     {
       "name": "Neapolitan",
-      "price": 2.85,
-      "description": "Vanilla, chocolate, and strawberry layered in one cup.",
+      "description": "Vanilla, chocolate and strawberry in one cup.",
+      "say": "a Neapolitan shake",
       "secret": true
     },
     {
       "name": "Black & White",
-      "price": 2.85,
-      "description": "Vanilla and chocolate blended together.",
-      "secret": true
-    },
-    {
-      "name": "Around the World",
-      "price": 2.85,
-      "description": "All three flavors fully blended — everything at once.",
-      "secret": true
+      "description": "Vanilla swirled with chocolate.",
+      "say": "a shake that's half vanilla, half chocolate",
+      "secret": true,
+      "unofficial": true
     }
   ]
 }

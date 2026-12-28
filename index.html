@@ -9,15 +9,24 @@
 <body>
   <div class="container">
     <h1>In-N-Out Order Builder</h1>
-    <p class="subtitle">First time? No problem. Build your order below — <span class="secret-hint">🤫 = secret menu</span></p>
+    <p class="subtitle">Tap a combo or build your own, then read the script at the counter.<br><span class="secret-hint">🤫 = secret menu</span></p>
 
     <div class="filters">
       <label class="filter-label">
         <input type="checkbox" id="vegetarianOnly"> Vegetarian Only
       </label>
       <label class="filter-label">
-        <input type="checkbox" id="californiaOnly"> California Items Only
+        Where are you?
+        <select id="location"><option value="">-- Pick a state --</option></select>
       </label>
+    </div>
+    <div id="locationNote" class="item-description"></div>
+    <p class="item-description">State not listed? It had no In-N-Out as of July 2026.
+      <a href="https://www.in-n-out.com/locations">Find a store</a></p>
+
+    <div class="order-section">
+      <h3 class="section-title">Some quick combos:</h3>
+      <div id="combos" class="modifier-grid"></div>
     </div>
 
     <form id="orderForm">
@@ -59,6 +68,7 @@
     <div class="verbal-order" id="verbalOrder" hidden>
       <span class="verbal-label">Say it like this:</span>
       <p id="verbalText"></p>
+      <div id="fountainTip" class="item-description"></div>
     </div>
 
     <div class="receipt">
